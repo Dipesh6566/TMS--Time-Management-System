@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1797009394561,
+    "name": "Dipesh",
+    "email": "dipesh@example.com",
+    "role": "employee"
+  },
+  {
+    "id": 1797009407720,
+    "name": "Aryan",
+    "email": "Aryan@example.com",
+    "role": "employee"
+  }
+]
