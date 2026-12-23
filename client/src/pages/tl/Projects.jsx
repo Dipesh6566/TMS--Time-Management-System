@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { projectService } from "../../services/projectService.js";
+import { useNavigate } from "react-router-dom";
 
 function Projects() {
 
@@ -8,6 +9,8 @@ function Projects() {
     const [loading, setLoading] = useState(true);
 
     const [error, setError] = useState("");
+
+    const navigate = useNavigate();
 
 
     // Fetch projects assigned to this Team Lead
@@ -108,6 +111,7 @@ function Projects() {
                                     <th className="px-6 py-4">Estimated Hours</th>
                                     <th className="px-6 py-4">Start Date</th>
                                     <th className="px-6 py-4">End Date</th>
+                                    <th className="px-6 py-4">Actions</th>
 
                                 </tr>
 
@@ -149,6 +153,14 @@ function Projects() {
 
                                         <td className="px-6 py-4 text-gray-600">
                                             {new Date(project.endDate).toLocaleDateString()}
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <button
+                                                onClick={() => navigate(`/tl/projects/${project._id}`)}
+                                                className="text-blue-600 hover:text-blue-800 font-medium"
+                                            >
+                                                View
+                                            </button>
                                         </td>
 
                                     </tr>

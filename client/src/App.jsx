@@ -12,10 +12,17 @@ import ManagerDashboard from "./pages/manager/Dashboard.jsx";
 import Projects from "./pages/manager/Projects.jsx";
 import TeamLeads from "./pages/manager/TeamLeads.jsx";
 
+//TL Imports
+import TLProjects from "./pages/tl/Projects.jsx";
+import TLProjectDetails from "./pages/tl/ProjectDetails.jsx";
+import TLTasks from "./pages/tl/Tasks.jsx";
+import TLEmployees from "./pages/tl/Employees.jsx";
+import TLWorkBlogs from "./pages/tl/WorkBlogs.jsx";
+import TLDashboard from "./pages/tl/Dashboard.jsx";
+
 
 // Temporary dashboard pages
 const EmployeeDashboard = () => <h1>Employee Dashboard</h1>;
-const TLDashboard = () => <h1>TL Dashboard</h1>;
 
 
 function App() {
@@ -66,31 +73,20 @@ function App() {
 
                     <Route path="/tl" element={<DashboardLayout />}>
 
-                        <Route
-                            path="dashboard"
-                            element={<TLDashboard />}
-                        />
+                        <Route path="dashboard" element={<TLDashboard />} />
+
+                        <Route path="projects" element={<TLProjects />} />
 
                         <Route
-                            path="projects"
-                            element={<h1>My Projects</h1>}
+                            path="projects/:projectId"
+                            element={<TLProjectDetails />}
                         />
 
-                        <Route
-                            path="employees"
-                            element={<h1>Employees</h1>}
-                        />
+                        <Route path="employees" element={<TLEmployees />} />
 
-                        <Route
-                            path="tasks"
-                            element={<h1>Tasks</h1>}
-                        />
+                        <Route path="tasks" element={<TLTasks />} />
 
-                        <Route
-                            path="workblogs"
-                            element={<h1>WorkBlogs</h1>}
-                        />
-
+                        <Route path="workblogs" element={<TLWorkBlogs />} />
                     </Route>
 
                 </Route>
