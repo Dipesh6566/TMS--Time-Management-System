@@ -19,10 +19,10 @@ import TLTasks from "./pages/tl/Tasks.jsx";
 import TLEmployees from "./pages/tl/Employees.jsx";
 import TLWorkBlogs from "./pages/tl/WorkBlogs.jsx";
 import TLDashboard from "./pages/tl/Dashboard.jsx";
-
-
-// Temporary dashboard pages
-const EmployeeDashboard = () => <h1>Employee Dashboard</h1>;
+import EmployeeDashboard from "./pages/employee/Dashboard.jsx";
+import EmployeeProjects from "./pages/employee/Projects.jsx";
+import EmployeeTasks from "./pages/employee/Tasks.jsx";
+import EmployeeWorkBlogs from "./pages/employee/WorkBlogs.jsx";
 
 
 function App() {
@@ -105,17 +105,17 @@ function App() {
 
                         <Route
                             path="project"
-                            element={<h1>My Project</h1>}
+                            element={<EmployeeProjects />}
                         />
 
                         <Route
                             path="tasks"
-                            element={<h1>My Tasks</h1>}
+                            element={<EmployeeTasks />}
                         />
 
                         <Route
                             path="workblogs"
-                            element={<h1>My WorkBlogs</h1>}
+                            element={<EmployeeWorkBlogs />}
                         />
 
                     </Route>

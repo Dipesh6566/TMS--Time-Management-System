@@ -4,6 +4,9 @@ export const taskService = {
   getTasksByProject: (projectId) => {
     return api.get(`/tasks/project/${projectId}`);
   },
+  getTasksByEmployee: (employeeId) => {
+    return api.get(`/tasks/employee/${employeeId}`);
+  },
   createTask: (taskData) => {
     return api.post("/tasks", taskData);
   },
