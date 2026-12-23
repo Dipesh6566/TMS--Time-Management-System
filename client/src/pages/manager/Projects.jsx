@@ -3,6 +3,21 @@ import CreateProjectForm from "../../components/projects/CreateProjectForm.jsx";
 import AssignTeamLead from "../../components/projects/AssignTeamLead.jsx";
 import { projectService } from "../../services/projectService.js";
 
+const STATUS_TRANSITIONS = {
+    Pending: ["Accepted"],
+    Accepted: ["Active"],
+    Active: ["On Hold", "Completed"],
+    "On Hold": ["Active"],
+    Completed: []
+};
+
+const STATUS_BUTTON_LABELS = {
+    Accepted: "Accept",
+    Active: "Activate",
+    "On Hold": "Put On Hold",
+    Completed: "Complete"
+};
+
 function Projects() {
 
     const [projects, setProjects] = useState([]);
@@ -10,6 +25,8 @@ function Projects() {
     const [loading, setLoading] = useState(true);
 
     const [error, setError] = useState("");
+    const [statusError, setStatusError] = useState("");
+    const [updatingProjectId, setUpdatingProjectId] = useState(null);
 
     const [showCreateForm, setShowCreateForm] = useState(false);
 
@@ -69,6 +86,39 @@ function Projects() {
         setSelectedProject(null);
     };
 
+    // Update Project Status
+    const handleStatusChange = async (projectId, newStatus) => {
+
+        try {
+
+            setStatusError("");
+            setUpdatingProjectId(projectId);
+
+            const response = await projectService.updateProjectStatus(
+                projectId,
+                newStatus
+            );
+
+            setProjects((prevProjects) =>
+                prevProjects.map((project) =>
+                    project._id === response.project._id
+                        ? response.project
+                        : project
+                )
+            );
+
+        } catch (error) {
+
+            setStatusError(error.message || "Failed to update project status.");
+
+        } finally {
+
+            setUpdatingProjectId(null);
+
+        }
+
+    };
+
 
     // Loading state
     if (loading) {
@@ -122,11 +172,19 @@ function Projects() {
             {selectedProject && (
 
                 <AssignTeamLead
+                    key={selectedProject._id}
                     project={selectedProject}
                     onAssigned={handleTeamLeadAssigned}
                     onCancel={() => setSelectedProject(null)}
                 />
 
+            )}
+
+
+            {statusError && (
+                <div className="bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg p-3">
+                    {statusError}
+                </div>
             )}
 
 
@@ -214,12 +272,32 @@ function Projects() {
 
                                         <td className="px-6 py-4">
 
-                                            <button
-                                                onClick={() => setSelectedProject(project)}
-                                                className="text-blue-600 hover:text-blue-800 font-medium"
-                                            >
-                                                {project.teamLead ? "Change TL" : "Assign TL"}
-                                            </button>
+                                            <div className="flex flex-wrap items-center gap-3">
+
+                                                {project.status !== "Completed" && (
+                                                    <button
+                                                        onClick={() => setSelectedProject(project)}
+                                                        className="text-blue-600 hover:text-blue-800 font-medium"
+                                                    >
+                                                        {project.teamLead ? "Change TL" : "Assign TL"}
+                                                    </button>
+                                                )}
+
+                                                {(STATUS_TRANSITIONS[project.status] || []).map((nextStatus) => (
+                                                    <button
+                                                        key={nextStatus}
+                                                        type="button"
+                                                        disabled={updatingProjectId === project._id}
+                                                        onClick={() => handleStatusChange(project._id, nextStatus)}
+                                                        className="px-3 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50"
+                                                    >
+                                                        {updatingProjectId === project._id
+                                                            ? "Updating..."
+                                                            : STATUS_BUTTON_LABELS[nextStatus]}
+                                                    </button>
+                                                ))}
+
+                                            </div>
 
                                         </td>
 

@@ -20,9 +20,9 @@ function TeamLeads() {
 
             try {
 
-                const response = await userService.getTeamLeads();
+                const response = await userService.getAllUsers();
 
-                setTeamLeads(response.teamLeads);
+                setTeamLeads(response.users);
 
             } catch (error) {
 
