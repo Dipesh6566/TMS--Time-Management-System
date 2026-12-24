@@ -8,6 +8,8 @@ function TeamLeads() {
     const [teamLeads, setTeamLeads] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [actionError, setActionError] = useState("");
+    const [deactivatingId, setDeactivatingId] = useState(null);
     const [showCreateForm, setShowCreateForm] = useState(false);
 
     useEffect(() => {
@@ -28,6 +30,33 @@ function TeamLeads() {
     const handleUserCreated = (newUser) => {
         setTeamLeads((prevTeamLeads) => [newUser, ...prevTeamLeads]);
         setShowCreateForm(false);
+    };
+
+    const handleDeactivate = async (tl) => {
+        const confirmed = window.confirm(
+            `Deactivate Team Lead "${tl.name}"?`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            setActionError("");
+            setDeactivatingId(tl._id);
+
+            const response = await userService.deactivateUser(tl._id);
+
+            setTeamLeads((prevTeamLeads) =>
+                prevTeamLeads.map((item) =>
+                    item._id === tl._id ? response.user : item
+                )
+            );
+        } catch (error) {
+            setActionError(error.message || "Failed to deactivate Team Lead.");
+        } finally {
+            setDeactivatingId(null);
+        }
     };
 
     if (loading) {
@@ -77,6 +106,19 @@ function TeamLeads() {
                 />
             )}
 
+            {actionError && (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+                    <span>{actionError}</span>
+                    <button
+                        type="button"
+                        onClick={() => setActionError("")}
+                        className="text-xs font-semibold text-rose-600 hover:text-rose-800"
+                    >
+                        Dismiss
+                    </button>
+                </div>
+            )}
+
             <div className="tms-card overflow-hidden">
                 <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
                     <h2 className="text-base font-bold text-slate-900">
@@ -104,6 +146,7 @@ function TeamLeads() {
                                     <th className="px-6 py-3.5">Role</th>
                                     <th className="px-6 py-3.5">Status</th>
                                     <th className="px-6 py-3.5">Created At</th>
+                                    <th className="px-6 py-3.5">Actions</th>
                                 </tr>
                             </thead>
 
@@ -135,6 +178,23 @@ function TeamLeads() {
 
                                         <td className="tms-tabular px-6 py-4 text-slate-500">
                                             {new Date(tl.createdAt).toLocaleDateString()}
+                                        </td>
+
+                                        <td className="px-6 py-4">
+                                            {tl.isActive ? (
+                                                <button
+                                                    type="button"
+                                                    disabled={deactivatingId === tl._id}
+                                                    onClick={() => handleDeactivate(tl)}
+                                                    className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                                                >
+                                                    {deactivatingId === tl._id ? "Deactivating..." : "Deactivate"}
+                                                </button>
+                                            ) : (
+                                                <span className="text-xs font-medium text-slate-400">
+                                                    Deactivated
+                                                </span>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}

@@ -15,5 +15,9 @@ export const userService = {
 
   createUser: (userData) => {
     return api.post("/users", userData);
-}
+  },
+
+  deactivateUser: (id) => {
+    return api.delete(`/users/${id}`);
+  }
 };

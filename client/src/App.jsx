@@ -19,6 +19,8 @@ import TLTasks from "./pages/tl/Tasks.jsx";
 import TLEmployees from "./pages/tl/Employees.jsx";
 import TLWorkBlogs from "./pages/tl/WorkBlogs.jsx";
 import TLDashboard from "./pages/tl/Dashboard.jsx";
+
+//Employee Imports
 import EmployeeDashboard from "./pages/employee/Dashboard.jsx";
 import EmployeeProjects from "./pages/employee/Projects.jsx";
 import EmployeeTasks from "./pages/employee/Tasks.jsx";

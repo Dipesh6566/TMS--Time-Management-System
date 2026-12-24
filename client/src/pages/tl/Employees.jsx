@@ -9,6 +9,8 @@ function Employees() {
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [actionError, setActionError] = useState("");
+    const [deactivatingId, setDeactivatingId] = useState(null);
 
     useEffect(() => {
         const fetchEmployees = async () => {
@@ -28,6 +30,33 @@ function Employees() {
     const handleEmployeeCreated = (employee) => {
         setEmployees((previousEmployees) => [employee, ...previousEmployees]);
         setShowCreateForm(false);
+    };
+
+    const handleDeactivate = async (employee) => {
+        const confirmed = window.confirm(
+            `Deactivate employee "${employee.name}"?`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            setActionError("");
+            setDeactivatingId(employee._id);
+
+            const response = await userService.deactivateUser(employee._id);
+
+            setEmployees((previousEmployees) =>
+                previousEmployees.map((item) =>
+                    item._id === employee._id ? response.user : item
+                )
+            );
+        } catch (error) {
+            setActionError(error.message || "Failed to deactivate employee.");
+        } finally {
+            setDeactivatingId(null);
+        }
     };
 
     if (loading) {
@@ -77,6 +106,19 @@ function Employees() {
                 />
             )}
 
+            {actionError && (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+                    <span>{actionError}</span>
+                    <button
+                        type="button"
+                        onClick={() => setActionError("")}
+                        className="text-xs font-semibold text-rose-600 hover:text-rose-800"
+                    >
+                        Dismiss
+                    </button>
+                </div>
+            )}
+
             <div className="tms-card overflow-hidden">
                 <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
                     <h2 className="text-base font-bold text-slate-900">
@@ -99,6 +141,7 @@ function Employees() {
                                     <th className="px-6 py-3.5">Employee</th>
                                     <th className="px-6 py-3.5">Email</th>
                                     <th className="px-6 py-3.5">Status</th>
+                                    <th className="px-6 py-3.5">Actions</th>
                                 </tr>
                             </thead>
 
@@ -118,6 +161,22 @@ function Employees() {
                                         </td>
                                         <td className="px-6 py-4">
                                             <StatusBadge status={employee.isActive ? "Active" : "Inactive"} />
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            {employee.isActive ? (
+                                                <button
+                                                    type="button"
+                                                    disabled={deactivatingId === employee._id}
+                                                    onClick={() => handleDeactivate(employee)}
+                                                    className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                                                >
+                                                    {deactivatingId === employee._id ? "Deactivating..." : "Deactivate"}
+                                                </button>
+                                            ) : (
+                                                <span className="text-xs font-medium text-slate-400">
+                                                    Deactivated
+                                                </span>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}
