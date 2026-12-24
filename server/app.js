@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import connectDB from "./config/db.js";
 
 import userRoutes from "./routes/userRoutes.js";
 import projectRoutes from "./routes/projectRoutes.js"
@@ -8,6 +9,7 @@ import workBlogRoutes from "./routes/workBlogRoutes.js"
 import authRoutes from "./routes/authRoutes.js";
 import cookieParser from "cookie-parser";
 
+await connectDB();
 const app = express();
 
 
