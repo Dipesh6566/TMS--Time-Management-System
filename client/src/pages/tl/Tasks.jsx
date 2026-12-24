@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { projectService } from "../../services/projectService.js";
 import { taskService } from "../../services/taskService.js";
 import { userService } from "../../services/userService.js";
+import Avatar from "../../components/ui/Avatar.jsx";
 
 function Tasks() {
     const [projects, setProjects] = useState([]);
@@ -21,7 +22,6 @@ function Tasks() {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
 
-    // Load projects and employees when the page opens
     useEffect(() => {
         const loadPageData = async () => {
             try {
@@ -44,7 +44,6 @@ function Tasks() {
         loadPageData();
     }, []);
 
-    // Load tasks whenever the selected project changes
     useEffect(() => {
         if (!selectedProject) {
             return;
@@ -52,9 +51,7 @@ function Tasks() {
 
         const loadTasks = async () => {
             try {
-                const response =
-                    await taskService.getTasksByProject(selectedProject);
-
+                const response = await taskService.getTasksByProject(selectedProject);
                 setTasks(response.tasks);
             } catch (error) {
                 setError(error.message || "Failed to load project tasks.");
@@ -85,9 +82,7 @@ function Tasks() {
                 allocatedHours: Number(formData.allocatedHours)
             });
 
-            const response =
-                await taskService.getTasksByProject(selectedProject);
-
+            const response = await taskService.getTasksByProject(selectedProject);
             setTasks(response.tasks);
             setFormData({
                 title: "",
@@ -119,6 +114,7 @@ function Tasks() {
             setError(error.message || "Failed to update task status.");
         }
     };
+
     const handleDeactivate = async (task) => {
         const confirmed = window.confirm(
             `Deactivate the task "${task.title}"?`
@@ -130,7 +126,6 @@ function Tasks() {
 
         try {
             await taskService.deleteTask(task._id);
-
             setTasks((previousTasks) =>
                 previousTasks.filter((item) => item._id !== task._id)
             );
@@ -140,189 +135,197 @@ function Tasks() {
     };
 
     if (loading) {
-        return <p>Loading tasks...</p>;
+        return (
+            <div className="space-y-5">
+                <div className="h-14 w-64 animate-pulse rounded-xl bg-slate-200/70" />
+                <div className="h-80 animate-pulse rounded-2xl bg-slate-200/70" />
+            </div>
+        );
     }
 
-    const project = projects.find(
-        (item) => item._id === selectedProject
-    );
+    const project = projects.find((item) => item._id === selectedProject);
 
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-3xl font-bold text-slate-800">Tasks</h1>
-                <p className="mt-1 text-gray-500">
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                    Tasks
+                </h1>
+                <p className="mt-1 text-sm text-slate-500">
                     Assign tasks to employees on your projects.
                 </p>
             </div>
 
             {error && (
-                <p className="rounded-lg bg-red-50 p-4 text-red-700">
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
                     {error}
-                </p>
+                </div>
             )}
 
             {projects.length === 0 ? (
-                <p className="rounded-xl border bg-white p-8 text-gray-500">
+                <div className="tms-card p-10 text-center text-sm text-slate-500">
                     No projects are assigned to you yet.
-                </p>
+                </div>
             ) : (
                 <>
-                    <div>
-                        <label className="block text-sm font-medium">
-                            Select project
+                    <div className="tms-card p-5">
+                        <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            Active Project Workspace
                         </label>
-
                         <select
                             value={selectedProject}
-                            onChange={(event) =>
-                                setSelectedProject(event.target.value)
-                            }
-                            className="mt-2 w-full max-w-lg rounded-lg border bg-white px-4 py-3"
+                            onChange={(event) => setSelectedProject(event.target.value)}
+                            className="tms-input max-w-lg"
                         >
                             {projects.map((item) => (
                                 <option key={item._id} value={item._id}>
-                                    {item.name}
+                                    {item.name} ({item.status})
                                 </option>
                             ))}
                         </select>
                     </div>
 
-                    {project &&
-                        ["Accepted", "Active"].includes(project.status) ? (
+                    {project && ["Accepted", "Active"].includes(project.status) ? (
                         <form
                             onSubmit={handleSubmit}
-                            className="space-y-4 rounded-xl border bg-white p-6"
+                            className="tms-card space-y-4 p-6"
                         >
-                            <h2 className="text-xl font-semibold">
-                                Assign a Task
+                            <h2 className="text-lg font-bold text-slate-900">
+                                Assign a New Task
                             </h2>
 
-                            <input
-                                name="title"
-                                value={formData.title}
-                                onChange={handleChange}
-                                placeholder="Task title"
-                                required
-                                className="w-full rounded-lg border px-4 py-3"
-                            />
+                            <div className="grid gap-4 md:grid-cols-2">
+                                <input
+                                    name="title"
+                                    value={formData.title}
+                                    onChange={handleChange}
+                                    placeholder="Task title"
+                                    required
+                                    className="tms-input"
+                                />
+
+                                <select
+                                    name="employee"
+                                    value={formData.employee}
+                                    onChange={handleChange}
+                                    required
+                                    className="tms-input"
+                                >
+                                    <option value="">Choose an employee</option>
+                                    {employees
+                                        .filter((employee) => employee.isActive)
+                                        .map((employee) => (
+                                            <option key={employee._id} value={employee._id}>
+                                                {employee.name}
+                                            </option>
+                                        ))}
+                                </select>
+                            </div>
 
                             <textarea
                                 name="description"
                                 value={formData.description}
                                 onChange={handleChange}
-                                placeholder="Describe the task"
+                                placeholder="Describe the task deliverables"
                                 rows="3"
                                 required
-                                className="w-full rounded-lg border px-4 py-3"
+                                className="tms-input"
                             />
 
-                            <select
-                                name="employee"
-                                value={formData.employee}
-                                onChange={handleChange}
-                                required
-                                className="w-full rounded-lg border bg-white px-4 py-3"
-                            >
-                                <option value="">Choose an employee</option>
+                            <div className="flex flex-wrap items-center justify-between gap-4">
+                                <input
+                                    type="number"
+                                    name="allocatedHours"
+                                    value={formData.allocatedHours}
+                                    onChange={handleChange}
+                                    min="1"
+                                    step="any"
+                                    placeholder="Allocated hours"
+                                    required
+                                    className="tms-input tms-tabular max-w-xs"
+                                />
 
-                                {employees
-                                    .filter((employee) => employee.isActive)
-                                    .map((employee) => (
-                                        <option
-                                            key={employee._id}
-                                            value={employee._id}
-                                        >
-                                            {employee.name}
-                                        </option>
-                                    ))}
-                            </select>
-
-                            <input
-                                type="number"
-                                name="allocatedHours"
-                                value={formData.allocatedHours}
-                                onChange={handleChange}
-                                min="1"
-                                step="any"
-                                placeholder="Allocated hours"
-                                required
-                                className="w-full rounded-lg border px-4 py-3"
-                            />
-
-                            <button
-                                disabled={saving}
-                                className="rounded-lg bg-blue-600 px-5 py-3 text-white disabled:opacity-50"
-                            >
-                                {saving ? "Assigning..." : "Assign Task"}
-                            </button>
+                                <button disabled={saving} className="tms-btn-primary">
+                                    {saving ? "Assigning..." : "Assign Task"}
+                                </button>
+                            </div>
                         </form>
                     ) : (
-                        <p className="rounded-lg bg-amber-50 p-4 text-amber-800">
-                            Tasks can be assigned after the project is accepted
-                            or active.
-                        </p>
+                        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+                            Tasks can be assigned after the project is accepted or active.
+                        </div>
                     )}
 
-                    <div className="overflow-hidden rounded-xl border bg-white">
-                        <div className="border-b p-5">
-                            <h2 className="font-semibold">
-                                Project Tasks ({tasks.length})
+                    <div className="tms-card overflow-hidden">
+                        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                            <h2 className="text-base font-bold text-slate-900">
+                                Project Tasks
                             </h2>
+                            <span className="tms-tabular rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                                {tasks.length} total
+                            </span>
                         </div>
 
                         {tasks.length === 0 ? (
-                            <p className="p-8 text-center text-gray-500">
+                            <p className="p-10 text-center text-sm text-slate-500">
                                 No tasks have been assigned yet.
                             </p>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left">
-                                    <thead className="bg-gray-50 text-sm text-gray-500">
+                                    <thead className="border-b border-slate-100 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
                                         <tr>
-                                            <th className="px-5 py-4">Task</th>
-                                            <th className="px-5 py-4">Employee</th>
-                                            <th className="px-5 py-4">Hours</th>
-                                            <th className="px-5 py-4">Status</th>
-                                            <th className="px-5 py-4">Actions</th>
+                                            <th className="px-6 py-3.5">Task</th>
+                                            <th className="px-6 py-3.5">Employee</th>
+                                            <th className="px-6 py-3.5">Hours</th>
+                                            <th className="px-6 py-3.5">Status</th>
+                                            <th className="px-6 py-3.5">Actions</th>
                                         </tr>
                                     </thead>
 
-                                    <tbody className="divide-y">
+                                    <tbody className="divide-y divide-slate-100 text-sm">
                                         {tasks.map((task) => (
-                                            <tr key={task._id}>
-                                                <td className="px-5 py-4">
-                                                    <p className="font-medium">
+                                            <tr key={task._id} className="transition-colors hover:bg-slate-50/80">
+                                                <td className="px-6 py-4">
+                                                    <p className="font-semibold text-slate-900">
                                                         {task.title}
                                                     </p>
-                                                    <p className="text-sm text-gray-500">
+                                                    <p className="mt-0.5 text-xs text-slate-500">
                                                         {task.description}
                                                     </p>
                                                 </td>
-                                                <td className="px-5 py-4">
-                                                    {task.employee?.name ||
-                                                        "Not available"}
+                                                <td className="px-6 py-4">
+                                                    {task.employee ? (
+                                                        <div className="flex items-center gap-2.5">
+                                                            <Avatar name={task.employee.name} size="sm" />
+                                                            <span className="font-medium text-slate-700">
+                                                                {task.employee.name}
+                                                            </span>
+                                                        </div>
+                                                    ) : (
+                                                        <span className="text-slate-400">Not available</span>
+                                                    )}
                                                 </td>
-                                                <td className="px-5 py-4">
-                                                    {task.allocatedHours}
+                                                <td className="tms-tabular px-6 py-4 font-medium text-slate-600">
+                                                    {task.allocatedHours} hrs
                                                 </td>
-                                                <td className="px-5 py-4">
+                                                <td className="px-6 py-4">
                                                     <select
                                                         value={task.status}
                                                         onChange={(event) =>
                                                             handleStatusChange(task, event.target.value)
                                                         }
-                                                        className="rounded border px-2 py-1"
+                                                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none"
                                                     >
                                                         <option value="Assigned">Assigned</option>
                                                         <option value="In Progress">In Progress</option>
                                                         <option value="Completed">Completed</option>
                                                     </select>
                                                 </td>
-                                                <td className="px-5 py-4">
+                                                <td className="px-6 py-4">
                                                     <button
                                                         onClick={() => handleDeactivate(task)}
-                                                        className="text-red-600 hover:underline"
+                                                        className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
                                                     >
                                                         Deactivate
                                                     </button>

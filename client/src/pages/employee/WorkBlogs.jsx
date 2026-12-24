@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { projectService } from "../../services/projectService.js";
 import { taskService } from "../../services/taskService.js";
 import { workBlogService } from "../../services/workBlogService.js";
+import StatusBadge from "../../components/ui/StatusBadge.jsx";
 
 function EmployeeWorkBlogs() {
-
     const [projects, setProjects] = useState([]);
     const [tasks, setTasks] = useState([]);
     const [blogs, setBlogs] = useState([]);
@@ -27,10 +27,7 @@ function EmployeeWorkBlogs() {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
 
-
-    // Load projects and work blog history
     useEffect(() => {
-
         const fetchPageData = async () => {
             try {
                 const projectResponse = await projectService.getAllProjects();
@@ -46,13 +43,9 @@ function EmployeeWorkBlogs() {
         };
 
         fetchPageData();
-
     }, []);
 
-
-    // Load this employee's tasks for the selected project
     useEffect(() => {
-
         if (!projectId) {
             return;
         }
@@ -70,9 +63,7 @@ function EmployeeWorkBlogs() {
         };
 
         fetchTasks();
-
     }, [projectId]);
-
 
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -82,7 +73,6 @@ function EmployeeWorkBlogs() {
             [name]: value
         }));
     };
-
 
     const resetForm = () => {
         setProjectId("");
@@ -95,7 +85,6 @@ function EmployeeWorkBlogs() {
         });
         setEditingBlogId(null);
     };
-
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -132,7 +121,6 @@ function EmployeeWorkBlogs() {
         }
     };
 
-
     const handleEdit = async (blog) => {
         const blogProjectId = blog.project._id;
         const firstEntry = blog.entries[0];
@@ -148,7 +136,6 @@ function EmployeeWorkBlogs() {
         setEditingBlogId(blog._id);
         setError("");
     };
-
 
     const handleWithdraw = async (blog) => {
         const confirmed = window.confirm(
@@ -169,41 +156,43 @@ function EmployeeWorkBlogs() {
         }
     };
 
-
     if (loading) {
-        return <p>Loading work blogs...</p>;
+        return (
+            <div className="space-y-5">
+                <div className="h-14 w-64 animate-pulse rounded-xl bg-slate-200/70" />
+                <div className="h-80 animate-pulse rounded-2xl bg-slate-200/70" />
+            </div>
+        );
     }
-
 
     const activeProjects = projects.filter(
         (project) => project.status === "Active"
     );
 
-
     return (
-
-        <div className="space-y-6">
+        <div className="space-y-8">
             <div>
-                <h1 className="text-3xl font-bold text-slate-800">My Work Blogs</h1>
-                <p className="mt-1 text-gray-500">
-                    Submit your work and review feedback from your Team Lead.
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                    My Work Blogs
+                </h1>
+                <p className="mt-1 text-sm text-slate-500">
+                    Submit your daily work logs and review feedback from your Team Lead.
                 </p>
             </div>
 
             {error && (
-                <p className="rounded-lg bg-red-50 p-4 text-red-700">{error}</p>
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+                    {error}
+                </div>
             )}
 
-            <form
-                onSubmit={handleSubmit}
-                className="space-y-4 rounded-xl border bg-white p-6"
-            >
-                <h2 className="text-xl font-semibold">
-                    {editingBlogId ? "Update Work Blog" : "Submit Work"}
+            <form onSubmit={handleSubmit} className="tms-card space-y-4 p-6">
+                <h2 className="text-lg font-bold text-slate-900">
+                    {editingBlogId ? "Update Work Blog" : "Submit Daily Work"}
                 </h2>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                    <label className="text-sm font-medium">
+                    <label className="text-sm font-semibold text-slate-700">
                         Project
                         <select
                             value={projectId}
@@ -213,7 +202,7 @@ function EmployeeWorkBlogs() {
                             }}
                             required
                             disabled={Boolean(editingBlogId)}
-                            className="mt-2 block w-full rounded-lg border bg-white px-4 py-3"
+                            className="tms-input mt-1.5"
                         >
                             <option value="">Select an active project</option>
                             {activeProjects.map((project) => (
@@ -224,27 +213,27 @@ function EmployeeWorkBlogs() {
                         </select>
                     </label>
 
-                    <label className="text-sm font-medium">
-                        Work date
+                    <label className="text-sm font-semibold text-slate-700">
+                        Work Date
                         <input
                             type="date"
                             value={workDate}
                             onChange={(event) => setWorkDate(event.target.value)}
                             required
                             disabled={Boolean(editingBlogId)}
-                            className="mt-2 block w-full rounded-lg border px-4 py-3"
+                            className="tms-input mt-1.5"
                         />
                     </label>
                 </div>
 
-                <label className="block text-sm font-medium">
+                <label className="block text-sm font-semibold text-slate-700">
                     Task
                     <select
                         name="task"
                         value={formData.task}
                         onChange={handleChange}
                         required
-                        className="mt-2 block w-full rounded-lg border bg-white px-4 py-3"
+                        className="tms-input mt-1.5"
                     >
                         <option value="">Select a task</option>
                         {tasks.map((task) => (
@@ -256,8 +245,8 @@ function EmployeeWorkBlogs() {
                 </label>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                    <label className="text-sm font-medium">
-                        Hours worked
+                    <label className="text-sm font-semibold text-slate-700">
+                        Hours Worked
                         <input
                             type="number"
                             name="hoursWorked"
@@ -266,11 +255,11 @@ function EmployeeWorkBlogs() {
                             value={formData.hoursWorked}
                             onChange={handleChange}
                             required
-                            className="mt-2 block w-full rounded-lg border px-4 py-3"
+                            className="tms-input tms-tabular mt-1.5"
                         />
                     </label>
 
-                    <label className="text-sm font-medium">
+                    <label className="text-sm font-semibold text-slate-700">
                         Progress (0–100%)
                         <input
                             type="number"
@@ -280,27 +269,27 @@ function EmployeeWorkBlogs() {
                             value={formData.progress}
                             onChange={handleChange}
                             required
-                            className="mt-2 block w-full rounded-lg border px-4 py-3"
+                            className="tms-input tms-tabular mt-1.5"
                         />
                     </label>
                 </div>
 
-                <label className="block text-sm font-medium">
-                    Work description
+                <label className="block text-sm font-semibold text-slate-700">
+                    Work Description
                     <textarea
                         name="workDescription"
                         value={formData.workDescription}
                         onChange={handleChange}
                         rows="3"
                         required
-                        className="mt-2 block w-full rounded-lg border px-4 py-3"
+                        className="tms-input mt-1.5"
                     />
                 </label>
 
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3 pt-1">
                     <button
                         disabled={saving || activeProjects.length === 0}
-                        className="rounded-lg bg-blue-600 px-5 py-2 text-white disabled:opacity-50"
+                        className="tms-btn-primary"
                     >
                         {saving
                             ? "Saving..."
@@ -313,7 +302,7 @@ function EmployeeWorkBlogs() {
                         <button
                             type="button"
                             onClick={resetForm}
-                            className="rounded-lg border px-5 py-2"
+                            className="tms-btn-secondary"
                         >
                             Cancel
                         </button>
@@ -322,51 +311,73 @@ function EmployeeWorkBlogs() {
             </form>
 
             <div className="space-y-4">
-                <h2 className="text-xl font-semibold">
-                    Submission History ({blogs.length})
-                </h2>
+                <div className="flex items-center justify-between">
+                    <h2 className="text-lg font-bold text-slate-900">
+                        Submission History
+                    </h2>
+                    <span className="tms-tabular rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                        {blogs.length} total
+                    </span>
+                </div>
 
                 {blogs.length === 0 ? (
-                    <div className="rounded-xl border bg-white p-8 text-center text-gray-500">
+                    <div className="tms-card p-10 text-center text-sm text-slate-500">
                         You have not submitted any work blogs yet.
                     </div>
                 ) : (
                     blogs.map((blog) => (
-                        <div
-                            key={blog._id}
-                            className="space-y-3 rounded-xl border bg-white p-5"
-                        >
-                            <div className="flex flex-wrap justify-between gap-3">
+                        <div key={blog._id} className="tms-card space-y-3 p-6">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
                                 <div>
-                                    <h3 className="font-semibold">
-                                        {blog.project.name} · {new Date(blog.workDate).toLocaleDateString()}
+                                    <h3 className="font-bold text-slate-900">
+                                        {blog.project.name}
                                     </h3>
-                                    <p className="text-sm text-gray-500">
-                                        Status: {blog.status}
+                                    <p className="tms-tabular mt-0.5 text-xs text-slate-500">
+                                        Work date: {new Date(blog.workDate).toLocaleDateString()}
                                     </p>
                                 </div>
-                                {blog.reviewComment && (
-                                    <p className="text-sm text-amber-700">
-                                        Feedback: {blog.reviewComment}
-                                    </p>
-                                )}
+                                <StatusBadge status={blog.status} />
                             </div>
 
-                            {blog.entries.map((entry, index) => (
-                                <p
-                                    key={entry._id || index}
-                                    className="text-sm text-gray-600"
-                                >
-                                    {entry.task.title}: {entry.hoursWorked} hours, {entry.progress}% — {entry.workDescription}
-                                </p>
-                            ))}
+                            {blog.reviewComment && (
+                                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800">
+                                    Feedback: {blog.reviewComment}
+                                </div>
+                            )}
+
+                            <div className="space-y-2">
+                                {blog.entries.map((entry, index) => (
+                                    <div
+                                        key={entry._id || index}
+                                        className="rounded-xl bg-slate-50 p-3.5 text-sm text-slate-700"
+                                    >
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span className="font-semibold text-slate-900">
+                                                {entry.task.title}
+                                            </span>
+                                            <span className="tms-tabular text-xs font-semibold text-slate-500">
+                                                {entry.hoursWorked} hrs · {entry.progress}%
+                                            </span>
+                                        </div>
+                                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                            <div
+                                                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-blue-500"
+                                                style={{ width: `${Math.min(100, Math.max(0, entry.progress))}%` }}
+                                            />
+                                        </div>
+                                        <p className="mt-2 text-xs text-slate-600">
+                                            {entry.workDescription}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
 
                             {(blog.status === "Submitted" ||
                                 blog.status === "Needs Correction") && (
-                                <div className="flex gap-4">
+                                <div className="flex flex-wrap gap-3 pt-1">
                                     <button
                                         onClick={() => handleEdit(blog)}
-                                        className="text-blue-600 hover:underline"
+                                        className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
                                     >
                                         Edit and resubmit
                                     </button>
@@ -374,7 +385,7 @@ function EmployeeWorkBlogs() {
                                     {blog.status === "Submitted" && (
                                         <button
                                             onClick={() => handleWithdraw(blog)}
-                                            className="text-red-600 hover:underline"
+                                            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
                                         >
                                             Withdraw
                                         </button>

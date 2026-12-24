@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { userService } from "../../services/userService.js";
 import CreateEmployeeForm from "./CreateEmployeeForm.jsx";
+import StatusBadge from "../../components/ui/StatusBadge.jsx";
+import Avatar from "../../components/ui/Avatar.jsx";
 
 function Employees() {
     const [employees, setEmployees] = useState([]);
@@ -24,36 +26,47 @@ function Employees() {
     }, []);
 
     const handleEmployeeCreated = (employee) => {
-        setEmployees((previousEmployees) => [
-            employee,
-            ...previousEmployees
-        ]);
-
+        setEmployees((previousEmployees) => [employee, ...previousEmployees]);
         setShowCreateForm(false);
     };
 
     if (loading) {
-        return <p>Loading employees...</p>;
+        return (
+            <div className="space-y-5">
+                <div className="h-14 w-64 animate-pulse rounded-xl bg-slate-200/70" />
+                <div className="h-72 animate-pulse rounded-2xl bg-slate-200/70" />
+            </div>
+        );
     }
 
     if (error) {
-        return <p className="text-red-600">{error}</p>;
+        return (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
+                {error}
+            </div>
+        );
     }
 
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-bold text-slate-800">
-                    Employees
-                </h1>
-                <p className="mt-1 text-gray-500">
-                    Employees created by you.
-                </p>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                        Employees
+                    </h1>
+                    <p className="mt-1 text-sm text-slate-500">
+                        Manage the employees under your supervision.
+                    </p>
+                </div>
+
                 <button
                     onClick={() => setShowCreateForm(true)}
-                    className="rounded-lg bg-blue-600 px-5 py-3 text-white"
+                    className="tms-btn-primary"
                 >
-                    + Create Employee
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>Create Employee</span>
                 </button>
             </div>
 
@@ -64,42 +77,47 @@ function Employees() {
                 />
             )}
 
-
-            <div className="overflow-hidden rounded-xl border bg-white">
-                <div className="border-b p-5">
-                    <h2 className="font-semibold">
-                        Employees ({employees.length})
+            <div className="tms-card overflow-hidden">
+                <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                    <h2 className="text-base font-bold text-slate-900">
+                        All Employees
                     </h2>
+                    <span className="tms-tabular rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                        {employees.length} total
+                    </span>
                 </div>
 
                 {employees.length === 0 ? (
-                    <p className="p-8 text-center text-gray-500">
+                    <p className="p-10 text-center text-sm text-slate-500">
                         No employees have been created yet.
                     </p>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full text-left">
-                            <thead className="bg-gray-50 text-sm text-gray-500">
+                            <thead className="border-b border-slate-100 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
                                 <tr>
-                                    <th className="px-6 py-4">Name</th>
-                                    <th className="px-6 py-4">Email</th>
-                                    <th className="px-6 py-4">Status</th>
+                                    <th className="px-6 py-3.5">Employee</th>
+                                    <th className="px-6 py-3.5">Email</th>
+                                    <th className="px-6 py-3.5">Status</th>
                                 </tr>
                             </thead>
 
-                            <tbody className="divide-y">
+                            <tbody className="divide-y divide-slate-100 text-sm">
                                 {employees.map((employee) => (
-                                    <tr key={employee._id}>
-                                        <td className="px-6 py-4 font-medium">
-                                            {employee.name}
-                                        </td>
+                                    <tr key={employee._id} className="transition-colors hover:bg-slate-50/80">
                                         <td className="px-6 py-4">
+                                            <div className="flex items-center gap-3">
+                                                <Avatar name={employee.name} size="sm" />
+                                                <span className="font-semibold text-slate-900">
+                                                    {employee.name}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4 text-slate-600">
                                             {employee.email}
                                         </td>
                                         <td className="px-6 py-4">
-                                            {employee.isActive
-                                                ? "Active"
-                                                : "Inactive"}
+                                            <StatusBadge status={employee.isActive ? "Active" : "Inactive"} />
                                         </td>
                                     </tr>
                                 ))}
